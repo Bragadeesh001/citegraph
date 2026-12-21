@@ -1,0 +1,66 @@
+# Secrets, environment files, and credentials (keep .env.example committed)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+secrets/
+
+# Local agent, bootstrap, IDE, and OS files
+.workspace-applied
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Python environments, caches, coverage, and build artifacts
+.venv/
+apps/api/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+htmlcov/
+*.egg-info/
+apps/api/dist/
+apps/api/build/
+
+# ML / ONNX model caches and local database dumps
+fastembed_cache/
+.fastembed_cache/
+.cache/
+*.onnx
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+
+# Node / Web dependencies, builds, E2E artifacts, and logs
+node_modules/
+apps/web/node_modules/
+apps/web/dist/
+apps/web/playwright-report/
+apps/web/test-results/
+.vite/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+pnpm-debug.log*
+tmp/
+*.tmp
+*.bak
+
+# Keep local architecture blueprint bundle out of the public repository
+blueprints/
