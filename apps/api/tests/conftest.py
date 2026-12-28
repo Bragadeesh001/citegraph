@@ -1,4 +1,6 @@
+import asyncio
 import os
+import sys
 from pathlib import Path
 
 
@@ -14,6 +16,8 @@ def _load_env_defaults(env_path: Path) -> None:
 
 
 def pytest_configure() -> None:
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     os.environ.setdefault("APP_ENV", "test")
     os.environ.setdefault("LLM_PROVIDER", "fake")
     os.environ.setdefault("EMBEDDING_PROVIDER", "fake")
