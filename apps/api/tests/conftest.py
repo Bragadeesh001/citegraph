@@ -17,6 +17,7 @@ def pytest_configure() -> None:
     os.environ.setdefault("APP_ENV", "test")
     os.environ.setdefault("LLM_PROVIDER", "fake")
     os.environ.setdefault("EMBEDDING_PROVIDER", "fake")
+    os.environ.setdefault("PARSER_PROVIDER", "pymupdf")
     repo_root = Path(__file__).resolve().parents[3]
     _load_env_defaults(repo_root / ".env")
     _load_env_defaults(repo_root / ".env.example")

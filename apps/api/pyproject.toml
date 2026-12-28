@@ -41,6 +41,11 @@ dependencies = [
   "uvicorn[standard]==0.58.0",
 ]
 
+[project.optional-dependencies]
+docling = [
+  "docling==2.159.2",
+]
+
 [project.scripts]
 citegraph = "citegraph.cli:main"
 citegraph-eval = "citegraph.evals.runner:cli_main"
@@ -87,6 +92,8 @@ exclude = ["(^|/)blueprints/", "(^|/)alembic/versions/"]
 [[tool.mypy.overrides]]
 module = [
   "arq.*",
+  "docling.*",
+  "docling_core.*",
   "fastembed.*",
   "fitz.*",
   "pdfplumber.*",
