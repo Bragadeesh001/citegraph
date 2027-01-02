@@ -242,6 +242,87 @@ def _fake_synthesize_grounded(user_prompt: str) -> str:
     )
 
 
+def _fake_discover_open_extract(user_prompt: str) -> str:
+    lower = user_prompt.lower()
+    entity_types: list[dict[str, str]] = []
+    relation_types: list[dict[str, str]] = []
+    if any(w in lower for w in ("drug", "aspirin", "metformin", "dose", "clinical", "trial")):
+        entity_types.extend(
+            [
+                {"type": "Drug", "example": "Aspirin"},
+                {"type": "Disease", "example": "Headache"},
+                {"type": "AdverseEvent", "example": "Gastric Ulcer"},
+            ]
+        )
+        relation_types.extend(
+            [
+                {"type": "TREATS", "example": "Aspirin -> Headache"},
+                {"type": "CAUSES", "example": "Aspirin -> Gastric Ulcer"},
+            ]
+        )
+    elif any(w in lower for w in ("supplier", "shipment", "port", "factory", "plant")):
+        entity_types.extend(
+            [
+                {"type": "Supplier", "example": "Apex Components"},
+                {"type": "Facility", "example": "Chennai Plant"},
+            ]
+        )
+        relation_types.extend(
+            [
+                {"type": "SUPPLIES", "example": "Apex Components -> Chennai Plant"},
+                {"type": "SHIPS_TO", "example": "Chennai Plant -> Port of Rotterdam"},
+            ]
+        )
+    else:
+        entity_types.extend(
+            [
+                {"type": "Rule", "example": "Clause 4.2"},
+                {"type": "Metric", "example": "24 months"},
+            ]
+        )
+        relation_types.append({"type": "LIMITS", "example": "Clause 4.2 -> 24 months"})
+    return json.dumps({"entity_types": entity_types, "relation_types": relation_types})
+
+
+def _fake_discover_canonicalize(user_prompt: str) -> str:
+    lower = user_prompt.lower()
+    domain_line = "discovered_domain"
+    for line in user_prompt.splitlines():
+        if line.startswith("Target Domain Name:"):
+            domain_line = line.split(":", 1)[1].strip() or "discovered_domain"
+            break
+    entity_types: dict[str, str] = {
+        "Actor": "Organizations, regulators, teams, or stakeholders.",
+        "Rule": "Policies, statutory clauses, mandates, or compliance constraints.",
+        "Metric": "Quantitative limits, dosages, caps, percentages, or durations.",
+    }
+    relation_types: dict[str, str] = {
+        "GOVERNS": "Source rule or actor regulates or administers target.",
+        "LIMITS": "Source caps or imposes a ceiling on target.",
+    }
+    if '"drug"' in lower or "aspirin" in lower:
+        entity_types["Drug"] = "Pharmaceutical compounds, medications, or therapeutic agents."
+        entity_types["Disease"] = "Medical conditions, disorders, or symptoms."
+        entity_types["AdverseEvent"] = "Side effects, toxicities, or clinical adverse reactions."
+        relation_types["TREATS"] = "Drug or therapy treats, alleviates, or cures target disease."
+        relation_types["CAUSES"] = "Drug or condition induces target adverse event or effect."
+    if '"supplier"' in lower or "shipment" in lower:
+        entity_types["Supplier"] = "External vendors or component manufacturers."
+        entity_types["Facility"] = "Factories, plants, ports, or distribution centers."
+        relation_types["SUPPLIES"] = "Supplier provides components or goods to target facility."
+        relation_types["SHIPS_TO"] = "Source facility dispatches cargo to target destination."
+    entity_types["Concept"] = "General domain concepts not classified above."
+    relation_types["RELATES_TO"] = "General directed link when no specific relation fits."
+    return json.dumps(
+        {
+            "name": domain_line,
+            "description": f"Offline canonicalized ontology for {domain_line}.",
+            "entity_types": entity_types,
+            "relation_types": relation_types,
+        }
+    )
+
+
 def _fake_eval_judge(user_prompt: str) -> str:
     has_evidence = bool(_EVIDENCE_RE.search(user_prompt)) or "evidence" in user_prompt.lower()
     score = 0.95 if has_evidence else 0.85
@@ -278,6 +359,10 @@ class FakeGeminiGateway:
             text = _fake_hyde(request.user_prompt)
         elif name == "extract_entities":
             text = _fake_extract_entities(request.user_prompt)
+        elif name == "discover_open_extract":
+            text = _fake_discover_open_extract(request.user_prompt)
+        elif name == "discover_canonicalize_schema":
+            text = _fake_discover_canonicalize(request.user_prompt)
         elif name == "context_prefix":
             preview = " ".join(request.user_prompt.strip().split())[:120]
             text = f"Contextual summary for section: {preview}"
